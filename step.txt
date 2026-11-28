@@ -35,5 +35,5 @@
 19. after working in backend system --> nmp run dev 
 20. git status 
 21. git add . 
-22. git commit "you changes msg"
+22. git commit -m "you changes msg"
 23. git push -u origin main
