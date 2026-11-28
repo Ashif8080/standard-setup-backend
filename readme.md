@@ -27,3 +27,8 @@
 
 12. create .gitignore file 
 13. git init
+14. git add .
+15. git commit -m "your msg "
+16. git branch -M main
+17. git remote add origin https://github.com/{your id}/{respiratory name}.git
+18. git push -u origin main
