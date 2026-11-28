@@ -41,4 +41,6 @@
 
 24.npm i cookie-parser
 25. npm i cors
-26.
+26. npm i mongoose-aggregate-paginate-v2
+27. npm install bcrypt
+28. npm install jsonwebtoken
