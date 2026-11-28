@@ -37,3 +37,8 @@
 21. git add . 
 22. git commit -m "you changes msg"
 23. git push -u origin main
+
+
+24.npm i cookie-parser
+25. npm i cors
+26.
