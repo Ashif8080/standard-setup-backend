@@ -44,3 +44,4 @@
 26. npm i mongoose-aggregate-paginate-v2
 27. npm install bcrypt
 28. npm install jsonwebtoken
+29. npm i cloudinary
