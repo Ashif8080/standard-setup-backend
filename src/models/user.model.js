@@ -19,13 +19,6 @@ const userSchema=new Schema({
         lowercase:true,
         trim:true
     },
-    username:{
-        type:String,
-        required:true,
-        unique:false,
-        lowercase:false,
-        trim:false
-    },
     fullname:{
         type:String,
         required:true,
@@ -41,7 +34,7 @@ const userSchema=new Schema({
         type:String
     },
     watchHistory:{
-        type:mongoose.Schema.ObjectId(),
+        type:mongoose.Schema.ObjectId,
         ref:"VIdeo"
     },
     password:{
@@ -55,9 +48,8 @@ const userSchema=new Schema({
 
 
 userSchema.pre("save",async function (next){
-    if(!this.isModified('password')) return next()
+    if(!this.isModified('password')) return 
     this.password=bcrypt.hash(this.password,10)
-    next()
 })
 
 userSchema.method.isPasswordcorrect=async function(password) {
