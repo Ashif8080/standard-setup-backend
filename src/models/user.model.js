@@ -48,14 +48,15 @@ const userSchema=new Schema({
 
 
 userSchema.pre("save",async function (next){
-    if(!this.isModified('password')) return 
-    this.password=bcrypt.hash(this.password,10)
+    if(!this.isModified('password')) return ;
+    this.password=await bcrypt.hash(this.password,10)
 })
 
-userSchema.method.isPasswordcorrect=async function(password) {
+
+userSchema.methods.isPasswordcorrect=async function(password) {
     return await bcrypt.compare(password,this.password)
 }
-userSchema.method.generateAccessToken=async function (){
+userSchema.methods.generateAccessToken=async function (){
     return jwt.sign({
         _id:this._id,
         email:this.email,
@@ -66,7 +67,7 @@ userSchema.method.generateAccessToken=async function (){
 )
 }
 
-userSchema.method.generateAccessToken=async function (){
+userSchema.methods.generateRefreshToken=async function (){
     return jwt.sign({
         _id:this._id
     },process.env.REFRESH_TOKEN_SECRET,
@@ -74,5 +75,5 @@ userSchema.method.generateAccessToken=async function (){
 )
 }
 
-userSchema.method.generateRefreshToken=async function (){}
+
 export const User=mongoose.model("User",userSchema)
