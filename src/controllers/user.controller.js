@@ -4,6 +4,23 @@ import {User} from '../models/user.model.js'
 import { uploadCloudinary } from "../utils/cloudinary.js";
 import { Apiresponse } from "../utils/ApiResponse.js";
 
+
+const generateAccessAndrefreshToken=async (userID)=>{
+    try {
+        const user=await User.findById(userID)
+        const accessToken=user.generateAccessToken()
+        const refreshToken=user.generateRefreshToken()
+        user.refreshToken=refreshToken
+        await user.save({validateBeforeSave:false})
+        return {accessToken,refreshToken}
+
+    } catch (error) {
+        throw new APIerror(500,'something went wrong while generating refresh and access token !')
+    }
+}
+
+
+
 const registerUser=asyncHandeler(async(req,res)=>{
     const {fullname,email,username,password}=req.body
     console.log("email :",email);
@@ -58,4 +75,33 @@ const registerUser=asyncHandeler(async(req,res)=>{
 })
 
 
-export {registerUser}
+const loginUesr=asyncHandeler(async(req,res)=>{
+    // req body->data
+    // username or email
+    //find the user
+    //password check
+    //accesss and refresh token
+    //send cookies
+    //response successfull
+
+    const {email,username,password}=req.body
+    if(!username || !email){
+        throw new APIerror(400,"username password is required")
+    }
+    const user=User.findOne({
+        $or:[{username},{email}]
+    })
+    if(!user){
+        throw new APIerror(404,'usser does not exist !')
+    }
+    const isPasswordvalid=await user.isPasswordcorrect(password)
+    if(!isPasswordvalid){
+        throw new APIerror(401,'invalid credentials !')
+    }
+    const {accessToken,refreshToken}=await generateAccessAndrefreshToken(user._id)
+
+    User.find
+
+})
+
+export {registerUser,loginUesr}
