@@ -92,7 +92,7 @@ const loginUesr=asyncHandeler(async(req,res)=>{
         $or:[{username},{email}]
     })
     if(!user){
-        throw new APIerror(404,'usser does not exist !')
+        throw new APIerror(404,'user does not exist !')
     }
     const isPasswordvalid=await user.isPasswordcorrect(password)
     if(!isPasswordvalid){
@@ -100,8 +100,19 @@ const loginUesr=asyncHandeler(async(req,res)=>{
     }
     const {accessToken,refreshToken}=await generateAccessAndrefreshToken(user._id)
 
-    User.find
-
+    const loggedInUser=User.findById(user._id).select('-password -refreshToken')
+    const option={
+        httpOnly:true,
+        secure:true
+    }
+    return res.status(200).cookie('accessToken',accessToken,option).cookie('refreshToken',refreshToken,option).json(
+        new Apiresponse(200,{
+            uesr:loggedInUser,accessToken,refreshToken
+        },'User logged in succesfully')
+    )
+    const logOutUser=asyncHandeler(async(req,res)=>{
+        
+    })
 })
 
 export {registerUser,loginUesr}
