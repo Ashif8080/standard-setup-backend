@@ -1,6 +1,7 @@
 import {Router} from "express";
-import { registerUser } from "../controllers/user.controller.js";
+import { loginUesr, logOutUser, registerUser } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middileware.js";
+import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router=Router()
 
 router.route("/register").post(
@@ -9,5 +10,10 @@ router.route("/register").post(
         {name:"coverimage",maxCount:1}
     ]),
     registerUser)
+
+router.route('/login').post(loginUesr)
+
+//secured router
+router.route('/logout').post(verifyJWT,logOutUser)
 
 export default router

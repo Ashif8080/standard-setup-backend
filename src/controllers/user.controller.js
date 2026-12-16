@@ -110,9 +110,23 @@ const loginUesr=asyncHandeler(async(req,res)=>{
             uesr:loggedInUser,accessToken,refreshToken
         },'User logged in succesfully')
     )
-    const logOutUser=asyncHandeler(async(req,res)=>{
-        
-    })
 })
 
-export {registerUser,loginUesr}
+const logOutUser=asyncHandeler(async(req,res)=>{
+        User.findByIdAndUpdate(
+            req.body._id,{
+                $set:{
+                    refreshToken:undefined
+                },
+            },
+            {
+                new:true
+            }
+        )
+        return res.status(200).clearCookie('accessToken',option),clearCookie('refreshToken',option).json(
+            new Apiresponse(200,{},'User logout !')
+        )
+
+    })
+
+export {registerUser,loginUesr , logOutUser}
