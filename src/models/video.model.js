@@ -33,8 +33,8 @@ const videoSchema=new Schema({
         default:true
     },
     owner:{
-        type:mongoose.Schema.ObjectId,
-        res: "User"
+        type:Schema.Types.ObjectId,
+        ref: "User"
     },
     
 })

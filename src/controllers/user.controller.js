@@ -140,10 +140,10 @@ const refreshAccessToken=asyncHandeler(async(req,res)=>{
             throw new APIerror(400,'unauthorized token')
         }
         const decodedToken=await jwt.verify(incomingRefreshToken,process.env.REFRESH_TOKEN_SECRET)
-            const user=await User.findById(decodedToken?._id)
-            if(!user){
-                throw new APIerror(400,'invalid refresh token')
-            }
+        const user=await User.findById(decodedToken?._id)
+        if(!user){
+            throw new APIerror(400,'invalid refresh token')
+        }
         if (incomingRefreshToken !== user?.refreshToken){
             throw new APIerror(400,'refresh token used')
         }
@@ -160,5 +160,75 @@ const refreshAccessToken=asyncHandeler(async(req,res)=>{
     }
 })
 
+const changeCurrentPassword=asyncHandeler(async(req,res)=>{
+    const {oldPassword,newPassword}=await req.body
+    const user=await User.findById(req.user?._id)
+    const isPasswordcorrect=await user.isPasswordcorrect(oldPassword)
+    if(!isPasswordcorrect){
+        throw new APIerror(400,'invalid old password !')
+    }
+    user.password=newPassword
+    await user.save({validateBeforeSave:false})
+    return res.status(200).json(
+        new Apiresponse(200,{},'password update succesfully')
+    )
+})
 
-export {registerUser,loginUesr , logOutUser,refreshAccessToken}
+const currentUser=asyncHandeler(async(req,res,next)=>{
+    return res.status(200).json(
+        new Apiresponse(200,req.user,'User fetched succesfylly !')
+    )
+
+})
+
+const updateAccountdetails=asyncHandeler(async(req,res)=>{
+    const {fullname,email}=await req.body
+    if (!fullname || !email){
+        throw new APIerror(400,'fullname and email must be required !')
+    }
+    const user=await User.findByIdAndUpdate(req.user?._id,{$set:{fullname:fullname,email:email}},{new:true}).select('-password -refreshToken')
+    return res.status(200).json(
+        new Apiresponse(200,user,'full name update successfully !')
+    )
+})
+const UpdateUserAvatar=asyncHandeler(async(req,res)=>{
+    const avatarLocalPath=await req.file?.path
+    if(! avatarLocalPath){
+        throw new APIerror(400,'avatar can not found')
+    }
+    const avatar=await uploadCloudinary(avatarLocalPath)
+    if(! avatar.url){
+        throw new APIerror(400,'Error while upload avatar !')
+    }
+    const user= await User.findByIdAndDelete(req.user._id,{$set:{avatar:avatar.url}},{new:true}).select('-password -refreshToken')
+    return res.status(200),json(
+        new Apiresponse(200,user,'avatar update successfully !')
+    )
+})
+const UpdateUserCoverimage=asyncHandeler(async(req,res)=>{
+    const coverImageLocalPath=await req.file?.path
+    if(! coverImageLocalPath){
+        throw new APIerror(400,'coverImage can not found')
+    }
+    const coverImage=await uploadCloudinary(coverImageLocalPath)
+    if(! coverImage.url){
+        throw new APIerror(400,'error while upload coverImage !')
+    }
+    const user=await User.findByIdAndUpdate(req.user._id,{$set:{coverImage:coverImage.url}},{new:true}).select('-password -refreshToken')
+    return res.status(200).json(
+        new Apiresponse(200,user,'coverimage update successfully !')
+    )
+})
+
+export {
+    registerUser,
+    loginUesr , 
+    logOutUser,
+    refreshAccessToken,
+    changeCurrentPassword,
+    currentUser,
+    updateAccountdetails,
+    UpdateUserAvatar,
+    UpdateUserCoverimage
+
+}
