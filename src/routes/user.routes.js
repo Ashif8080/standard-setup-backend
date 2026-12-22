@@ -1,5 +1,5 @@
 import {Router} from "express";
-import { loginUesr, logOutUser, registerUser } from "../controllers/user.controller.js";
+import { loginUesr, logOutUser, refreshAccessToken, registerUser } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middileware.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router=Router()
@@ -15,5 +15,7 @@ router.route('/login').post(loginUesr)
 
 //secured router
 router.route('/logout').post(verifyJWT,logOutUser)
+
+router.route('/refreshToken').post(refreshAccessToken)
 
 export default router

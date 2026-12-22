@@ -3,7 +3,7 @@ import { APIerror } from "../utils/apiError.js";
 import {User} from '../models/user.model.js'
 import { uploadCloudinary } from "../utils/cloudinary.js";
 import { Apiresponse } from "../utils/ApiResponse.js";
-
+import jwt from 'jsonwebtoken'
 
 const generateAccessAndrefreshToken=async (userID)=>{
     try {
@@ -123,10 +123,42 @@ const logOutUser=asyncHandeler(async(req,res)=>{
                 new:true
             }
         )
+         const option={
+        httpOnly:true,
+        secure:true
+        }
         return res.status(200).clearCookie('accessToken',option),clearCookie('refreshToken',option).json(
             new Apiresponse(200,{},'User logout !')
         )
 
     })
 
-export {registerUser,loginUesr , logOutUser}
+const refreshAccessToken=asyncHandeler(async(req,res)=>{
+    try {
+        const incomingRefreshToken=req.cookies?.refreshToken
+        if(! incomingRefreshToken){
+            throw new APIerror(400,'unauthorized token')
+        }
+        const decodedToken=await jwt.verify(incomingRefreshToken,process.env.REFRESH_TOKEN_SECRET)
+            const user=await User.findById(decodedToken?._id)
+            if(!user){
+                throw new APIerror(400,'invalid refresh token')
+            }
+        if (incomingRefreshToken !== user?.refreshToken){
+            throw new APIerror(400,'refresh token used')
+        }
+        const Option={
+            httpOnly:true,
+            secure:true
+        }
+        const {accessToken,newrefreshToken}=await generateAccessAndrefreshToken(user._id)
+        return res.status(200).cookie('accessToken',accessToken,Option).cookie('refreshToken',refreshToken,Option).json(
+            new Apiresponse(200,{accessToken:accessToken,refreshToken:newrefreshToken},'access token refreshed')
+        )
+    } catch (error) {
+        throw new APIerror(400,error?.message || 'invalid refresh token')
+    }
+})
+
+
+export {registerUser,loginUesr , logOutUser,refreshAccessToken}
