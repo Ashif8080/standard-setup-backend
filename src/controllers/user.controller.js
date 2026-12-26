@@ -4,6 +4,7 @@ import {User} from '../models/user.model.js'
 import { uploadCloudinary } from "../utils/cloudinary.js";
 import { Apiresponse } from "../utils/ApiResponse.js";
 import jwt from 'jsonwebtoken'
+import mongoose from "mongoose";
 
 const generateAccessAndrefreshToken=async (userID)=>{
     try {
@@ -270,7 +271,57 @@ const getChannelProfile = asyncHandeler(async (req, res) => {
       }
     }
   ])
+  if (!channel) {
+    throw new APIerror(400,"Channel does not exists !")
+  }
+  return res.status(200).json(
+    new Apiresponse(200,channel[0],'user channel fetched succesfully !')
+  )
 })
+
+const getWatchHistory = asyncHandeler(async (req, res) => {
+  const user = await User.aggregate(
+    {
+      $match: {
+      _id:new mongoose.Types.ObjectId(req.user?._id)
+      }
+    },
+    {
+      $lookup: {
+        from: 'videos',
+        localField: 'watchHistory',
+        foreignField: '_id',
+        as: 'watchHostory',
+        pipeline: [{
+          $lookup: {
+            from: 'user',
+            localField: 'owner',
+            foreignField: '_id',
+            as: 'owener',
+            pipeline: [{
+              $project: {
+                fullname: 1,
+                username: 1,
+                avatar:1
+              }
+            }, {
+              $addFields: {
+                owner: {
+                  $first:'owner'
+                }
+              }
+            }]
+          }
+        }]
+      }
+    },
+    {
+
+    }
+  )
+})
+
+
 
 export {
     registerUser,
