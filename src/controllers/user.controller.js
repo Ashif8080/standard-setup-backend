@@ -34,7 +34,7 @@ const registerUser=asyncHandeler(async(req,res)=>{
     })
     if(existedUser){
         throw new APIerror(409,'user already exist')
-        
+
     }
 
 
@@ -219,16 +219,69 @@ const UpdateUserCoverimage=asyncHandeler(async(req,res)=>{
         new Apiresponse(200,user,'coverimage update successfully !')
     )
 })
+const getChannelProfile = asyncHandeler(async (req, res) => {
+  const { username } = await req.params
+  if (!username?.trim()) {
+    throw new APIerror(400,'username is empty')
+  }
+  const channel = await User.aggregate([
+    {
+      $match: {
+      username:username?.toLowerCase()
+      }
+    },
+    {
+      $lookup: {
+        from: 'subcriptions',
+        localField: '_id',
+        foreignField: 'channel',
+        as:'subcribers'
+      }
+    },
+    {
+      $lookup: {
+        from: 'subcriptions',
+        localField: '_id',
+        foreignField: 'subscriber',
+        as:'subcribedTo'
+      }
+    },
+    {
+      $addFields: {
+        subcribersCount: {$size:'$subcribers'},
+        subcribedToCount: { $size: '$subcribedTo' },
+        isSubscribed : {
+          $cond: {
+            if: { $in: [req.user?._id, '$subscribers'] },
+            then: true,
+            else: false
+          }
+        }
+      }
+    },
+    {
+      $project: {
+        fullname: 1,
+        username: 1,
+        subscriberCount: 1,
+        subcribedToCount: 1,
+        avatar: 1,
+        coverImage:1
+      }
+    }
+  ])
+})
 
 export {
     registerUser,
-    loginUesr , 
+    loginUesr ,
     logOutUser,
     refreshAccessToken,
     changeCurrentPassword,
     currentUser,
     updateAccountdetails,
     UpdateUserAvatar,
-    UpdateUserCoverimage
+    UpdateUserCoverimage,
+    channel
 
 }
